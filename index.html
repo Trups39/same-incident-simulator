@@ -1,0 +1,622 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Same Incident Simulator</title>
+<meta name="claude:search" content="A replay simulator for emergency dispatch that shows how reports from non-emergency calls, 911 calls, radio and CAD records can be linked into incidents, and when a dispatcher should be interrupted. Pick a scenario, step through reports on a street map, and compare four linking approaches on a scoreboard. Looks like a dark green dispatch console above a white report with method notes. Also called an incident correlation demo or entity resolution sandbox.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: an engineer's demo for a public-safety founder, calm and exact
+   IDEA a dispatch console replay: map, what the dispatcher is told, the incident board
+   PICTURE live street map with report pins and link lines, driven by the controls
+   COLOUR deep green console #00463c, white report below, lime-white links, coral for interruptions
+   TYPE Inter Tight 700 display, Inter text
+   LAYOUT title and controls across the top, map left with feed and board right; phone stacks title, map, controls, feed */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0e1714);--ink:light-dark(#14201d,#e6eeeb);--mut:light-dark(#56665f,#9db0a9);--rule:light-dark(#dde5e2,#26352f);--acc:light-dark(#00463c,#86d4bd);--bad:light-dark(#c9382a,#ff8a76);--soft:light-dark(#f1f6f3,#14211c);--g:#00463c;--g2:#0a564a;--g3:#13695a;--lime:#e6f5c8;--coral:#ff6f59;--c911:#ffffff;--cAVA:#8fd3ff;--cRadio:#cbb9ff;--cCAD:#e6f5c8}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Inter Tight",Inter,sans-serif;letter-spacing:-.02em;line-height:1.08;margin:0}
+.band{padding-block:clamp(24px,4vw,56px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+button{font:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(--lime);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{background:var(--g);color:#fff;padding-bottom:16px}
+.top h1{font-size:clamp(32px,4.6vw,50px)}
+.lede{max-width:70ch;margin:8px 0 0;color:#d7ebe3;font-size:17px}
+.fine{font-size:13px;color:#a9cfc2;margin:4px 0 0}
+.hd{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:24px;align-items:end}
+.ctl{display:flex;flex-wrap:wrap;gap:12px 28px;align-items:center;margin-top:20px}
+.grp{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.lab{font-size:13px;color:#a9cfc2;margin-right:2px}
+.seg{display:flex;flex-wrap:wrap;gap:4px;background:var(--g2);padding:4px;border-radius:12px}
+.seg button{border:0;background:transparent;color:#d7ebe3;padding:9px 13px;border-radius:9px;min-height:40px;font-size:15px}
+.seg button[aria-pressed=true]{background:var(--lime);color:#0b2a24;font-weight:600}
+.seg button:hover:not([aria-pressed=true]){background:var(--g3)}
+.blurb{margin:14px 0 0;color:#d7ebe3;font-size:16px;max-width:85ch}
+.enote{margin:10px 0 0;color:#a9cfc2;font-size:14px;max-width:85ch}
+.tg{display:flex;align-items:center;gap:8px;color:#d7ebe3;font-size:15px;min-height:44px}
+.tg input{width:20px;height:20px;accent-color:var(--lime)}
+</style>
+<header class="band top">
+ <div class="wrap">
+  <div class="hd">
+   <div>
+    <h1>Same incident?</h1>
+    <p class="lede">When is a possible connection between reports from AVA, 911 calls, radio and CAD reliable enough, and important enough, to interrupt a dispatcher?</p>
+   </div>
+  </div>
+  <div class="ctl">
+   <div class="grp" role="group" aria-label="Scenario"><span class="lab">Scenario</span><div class="seg" id="scTabs"></div></div>
+   <div class="grp" role="group" aria-label="Approach"><span class="lab">Approach</span><div class="seg" id="engTabs"></div></div>
+   <div class="grp" role="group" aria-label="Strategy" id="stratGrp"><span class="lab">Strategy</span><div class="seg" id="stratTabs"></div></div>
+  </div>
+  <p class="blurb" id="blurb"></p>
+ </div>
+</header>
+
+<style>
+.console{background:var(--g);color:#fff;padding-top:0}
+.cg{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:16px;align-items:start}
+.cg>.pn:nth-child(3){grid-column:1/-1}
+.cg>.pn:nth-child(3) .cards{grid-template-columns:repeat(auto-fill,minmax(280px,1fr));max-height:none}
+.pn{background:var(--g2);border:1px solid var(--g3);border-radius:14px;padding:14px 16px}
+.pn h2{font-size:18px;margin-bottom:8px;display:flex;justify-content:space-between;gap:10px;align-items:baseline}
+.pn h2 small{font:500 13px Inter,sans-serif;color:#a9cfc2;letter-spacing:0}
+.fig{position:relative;min-height:500px;border-radius:10px;overflow:hidden;background:#003a32}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+svg text{paint-order:stroke;stroke:#003a32;stroke-width:4px;font-family:Inter,sans-serif}
+.pulse{animation:pl 1.6s ease-out infinite;transform-box:fill-box;transform-origin:center}
+@keyframes pl{0%{opacity:.9;transform:scale(1)}100%{opacity:0;transform:scale(2.6)}}
+.play{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:12px}
+.btn{border:0;background:var(--lime);color:#0b2a24;font-weight:600;border-radius:10px;min-height:44px;padding:0 16px}
+.btn.gh{background:var(--g3);color:#fff;font-weight:500}
+.clock{font:600 20px "Inter Tight",sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap}
+.rng{flex:1 1 200px;accent-color:var(--lime);height:44px}
+.stepn{font-size:14px;color:#a9cfc2;white-space:nowrap}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;color:#d7ebe3;margin-top:10px}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.side{display:grid;gap:16px;align-content:start}
+.feed{list-style:none;margin:0;padding:0;max-height:250px;overflow:auto;display:grid;gap:8px}
+.feed li{border-radius:10px;padding:9px 11px;background:#073f36;font-size:14px;line-height:1.4}
+.feed .tag{display:inline-block;font-weight:600;font-size:12px;border-radius:6px;padding:1px 7px;margin-right:6px}
+.feed .crit{background:var(--coral);color:#2a0b05}
+.feed .dup{background:#ffb4a6;color:#2a0b05}
+.feed .rev{background:transparent;border:1px dashed #d7ebe3;color:#fff}
+.feed .ok{background:var(--lime);color:#0b2a24}
+.feed .no{background:#4b5f59;color:#fff}
+.feed .cor{background:#ffd27a;color:#2a1a00}
+.feed .ev{display:block;color:#a9cfc2;font-size:12.5px;margin-top:3px}
+.vd{display:grid;grid-template-columns:auto minmax(0,1fr);gap:2px 10px;font-size:14px;margin:0 0 10px;padding:8px 10px;background:#073f36;border-radius:8px}.vd b{color:#a9cfc2;font-weight:500}.wd{color:var(--coral);font-weight:600;font-size:14px;margin:0 0 8px}
+.feed .bur{opacity:.55}
+.feed time{color:#a9cfc2;font-variant-numeric:tabular-nums;margin-right:6px;white-space:nowrap}
+.empty{color:#a9cfc2;font-size:14px;margin:0}
+.cards{display:grid;gap:8px;max-height:300px;overflow:auto}
+.card{background:#073f36;border-radius:10px;padding:9px 11px;border:1px solid transparent}
+.card.mix{border-color:var(--coral)}
+.card b{font-weight:600;font-size:15px}
+.chips{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px}
+.chip{display:inline-flex;align-items:center;gap:5px;border:0;background:var(--g3);color:#fff;border-radius:7px;padding:3px 8px;font-size:13px;min-height:28px}
+.chip[aria-pressed=true]{outline:2px solid var(--lime)}
+.mixn{color:var(--coral);font-size:13px;font-weight:600;margin-left:6px}
+.ask{position:absolute;left:12px;right:12px;bottom:12px;background:#fff;color:#14201d;border-radius:12px;padding:16px;box-shadow:0 10px 30px rgba(0,0,0,.35)}
+.ask h3{font-size:20px;margin-bottom:6px}
+.ask p{margin:0 0 10px;font-size:15px}
+.ask .row{display:flex;flex-wrap:wrap;gap:8px}
+.ask .btn{background:#00463c;color:#fff}
+.ask ul{margin:6px 0 10px;padding-left:18px;font-size:14px}
+.ask .bad{color:#c9382a;font-weight:600}.ask .good{color:#00463c;font-weight:600}
+details.more{margin-top:6px;font-size:14px;color:#a9cfc2}details.more summary{cursor:pointer;min-height:32px;display:flex;align-items:center}
+.quote{margin:6px 0 0;font-size:15px;color:#e8f3ee;border-left:3px solid var(--lime);padding-left:10px}
+.meta{font-size:14px;color:#a9cfc2}
+.verd{font:700 19px "Inter Tight",sans-serif;margin:2px 0 8px}
+.tr{font-size:14px;margin:6px 0 0}
+.tr .y{color:var(--lime);font-weight:600}.tr .n{color:var(--coral);font-weight:600}
+.rs{list-style:none;padding:0;margin:0;display:grid;gap:6px}
+.rs li{display:grid;grid-template-columns:52px minmax(0,1fr);gap:10px;align-items:center;font-size:14px;line-height:1.35}
+.wt{font-variant-numeric:tabular-nums;text-align:right;font-weight:600;white-space:nowrap}
+.wt.p{color:var(--lime)}.wt.m{color:var(--coral)}.wt.z{color:#a9cfc2}
+@media(max-width:900px){.cg{grid-template-columns:minmax(0,1fr)}.fig{min-height:360px}}
+@media(max-width:600px){.seg button{padding:7px 10px;font-size:14px;min-height:40px}.lede{font-size:16px}.ctl{margin-top:14px}}
+</style>
+<section class="band console" aria-label="Simulation">
+ <div class="wrap">
+  <div class="cg">
+   <div class="pn">
+    <h2>Map <small id="mapnote"></small></h2>
+    <div class="fig" id="fig"><svg id="map" role="img" aria-label="Street map of reports and links"></svg><div class="ask" id="ask" hidden></div></div>
+    <div class="play">
+     <button class="btn" id="playBtn" type="button">Play</button>
+     <button class="btn gh" id="stepBtn" type="button">Next report</button>
+     <button class="btn gh" id="resetBtn" type="button">Restart</button>
+     <span class="clock" id="clock">14:00:00</span>
+     <input class="rng" id="rng" type="range" min="0" max="5" value="3" aria-label="Reports shown">
+     <span class="stepn" id="stepn"></span>
+    </div>
+    <div class="legend" id="legend"></div>
+    <p class="enote" id="enote"></p>
+    <label class="tg"><input type="checkbox" id="truth"> Show ground truth</label>
+    <p class="fine">Concept by Trupti. Synthetic scenarios and my own rules; not Aurelian’s system or data.</p>
+   </div>
+   <div class="side">
+    <div class="pn"><h2>What the dispatcher is told <small id="feedn"></small></h2><ul class="feed" id="feed"></ul></div>
+    <div class="pn"><h2>Why this decision <small>Click any pin to inspect it</small></h2><div id="why"></div></div>
+   </div>
+   <div class="pn"><h2>Incident board <small id="boardn"></small></h2><div class="cards" id="board"></div></div>
+  </div>
+ </div>
+</section>
+
+<style>
+.score h2{font-size:clamp(26px,3.4vw,38px);max-width:30ch}
+.find{font-size:17px;max-width:75ch;margin:12px 0 0;color:var(--mut)}
+.sh{display:flex;flex-wrap:wrap;justify-content:space-between;gap:16px;align-items:end}
+.seg2{display:flex;gap:4px;background:var(--soft);padding:4px;border-radius:12px}
+.seg2 button{border:0;background:transparent;color:var(--ink);padding:9px 14px;border-radius:9px;min-height:40px}
+.seg2 button[aria-pressed=true]{background:var(--acc);color:var(--bg);font-weight:600}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;margin-top:20px;font-size:15px}
+th{text-align:left;font-weight:600;font-size:13px;color:var(--mut);padding:8px 10px;border-bottom:1px solid var(--rule)}
+td{padding:12px 10px;border-bottom:1px solid var(--rule);vertical-align:middle}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+tr.me td{background:var(--soft)}
+tr.me td:first-child{box-shadow:inset 4px 0 0 var(--acc)}
+.en{font-weight:600}
+.en small{display:block;font-weight:400;color:var(--mut);font-size:13px}
+.bar{display:grid;grid-template-columns:minmax(60px,1fr) auto;gap:10px;align-items:center}
+.bar i{display:block;height:10px;border-radius:5px;background:var(--rule);position:relative;overflow:hidden}
+.bar i b{position:absolute;inset:0 auto 0 0;background:var(--acc);border-radius:5px}
+.bar span{font-variant-numeric:tabular-nums;white-space:nowrap;font-size:14px}
+.badv{color:var(--bad);font-weight:600}
+.note{font-size:13px;color:var(--mut);margin:12px 0 0}
+.sub{font-size:22px;margin-top:40px}
+@media(max-width:600px){table{font-size:14px}th,td{padding:6px 4px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--rule)}.stack td{display:flex;justify-content:space-between;gap:12px;border:0;padding:3px 4px;text-align:right}.stack td::before{content:attr(data-l);color:var(--mut);font-size:13px;text-align:left}.stack .bar{min-width:55%}}
+</style>
+<section class="band score" aria-label="Scoreboard">
+ <div class="wrap">
+  <div class="sh">
+   <h2 id="scoreTitle">How the four approaches did</h2>
+   <div class="seg2" id="allTabs"><button type="button" aria-pressed="true" data-all="0">This scenario</button><button type="button" aria-pressed="false" data-all="1">All five scenarios</button></div>
+  </div>
+  <p class="find" id="finding"></p>
+  <div class="scroll"><table class="stack" id="tbl"><thead><tr><th>Approach</th><th>Report pairs linked correctly</th><th class="n">Wrong links</th><th class="n">Interruptions</th><th class="n">Critical details within 1 min</th><th class="n">Slowest critical detail</th></tr></thead><tbody></tbody></table></div>
+  <h3 class="sub">Same evidence, three strategies, all five scenarios</h3>
+  <p class="find">The scoring is identical; only the policy changes. Sending every possible link to a person avoids wrong merges but delays critical details. Full automation is fast but links the unrelated SUV and floods the storm with alerts.</p>
+  <div class="scroll"><table class="stack" id="tbl2"><thead><tr><th>Strategy</th><th>Report pairs linked correctly</th><th class="n">Wrong links</th><th class="n">Interruptions</th><th class="n">Critical details within 1 min</th><th class="n">Slowest critical detail</th></tr></thead><tbody></tbody></table></div>
+  <p class="note">All figures come from this simulation’s scenarios and assumptions, not from real incidents. A link is counted per pair of reports that belong to the same real incident. Interruptions are alerts that break into the dispatcher’s work; “buried” means the 4th or later inside two minutes, modelled as noticed 90 s late. Suggestions a person reviews are not interruptions.</p>
+ </div>
+</section>
+
+<style>
+.dials{border-top:1px solid var(--rule)}
+.dials h2,.llm h2{font-size:clamp(26px,3.4vw,38px);max-width:32ch}
+.dg{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:40px;align-items:start;margin-top:24px}
+.mx{display:grid;grid-template-columns:auto minmax(0,1fr) minmax(0,1fr);gap:8px}
+.mx .ax{font-size:13px;color:var(--mut);display:flex;align-items:center;justify-content:center;text-align:center;padding:4px}
+.mx .ax.v{writing-mode:vertical-rl;transform:rotate(180deg)}
+.cell{border-radius:12px;padding:16px;min-height:132px;display:flex;flex-direction:column;gap:6px}
+.cell b{font:700 19px "Inter Tight",sans-serif}
+.cell span{font-size:14px;line-height:1.4}
+.c-quiet{background:var(--soft)}
+.c-log{background:var(--soft);opacity:.85}
+.c-ask{background:light-dark(#fff3d6,#3a2f12);border:2px dashed light-dark(#c98b00,#ffd27a)}
+.c-int{background:light-dark(#ffe1db,#45201a);border:2px solid var(--bad)}
+.dl{margin:0;padding-left:20px;display:grid;gap:10px;font-size:16px}
+.llm{background:var(--soft)}
+.pipe{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px;margin-top:26px}
+.stn{background:var(--bg);border-radius:12px;padding:12px;border-top:5px solid var(--rule);display:flex;flex-direction:column;gap:6px}
+.stn b{font:700 16px "Inter Tight",sans-serif}
+.stn span{font-size:13.5px;color:var(--mut);line-height:1.35}
+.stn i{font-style:normal;font-size:12px;font-weight:600;border-radius:6px;padding:2px 7px;align-self:flex-start}
+.t-ai{border-top-color:#6a5cff}.t-ai i{background:#e6e2ff;color:#2a1f8f}
+.t-ru{border-top-color:var(--acc)}.t-ru i{background:light-dark(#d9efe8,#1f3b33);color:var(--acc)}
+.t-pp{border-top-color:#c98b00}.t-pp i{background:#fff0c8;color:#5a3d00}
+.stn small{font-size:12px;color:var(--mut);border-top:1px solid var(--rule);padding-top:6px;margin-top:auto}
+@media(max-width:900px){.dg{grid-template-columns:minmax(0,1fr)}.pipe{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+<section class="band dials" aria-label="Two dials">
+ <div class="wrap">
+  <h2>Two separate dials: how sure the link is, and how much it matters</h2>
+  <div class="dg">
+   <div class="mx" role="table" aria-label="Confidence and importance">
+    <div></div><div class="ax">Routine</div><div class="ax">Critical, time-sensitive</div>
+    <div class="ax v">Strong evidence</div>
+    <div class="cell c-quiet"><b>Join quietly</b><span>A timeline update, no interruption. Example: the eleventh caller about the same fallen tree.</span></div>
+    <div class="cell c-int"><b>Interrupt, with evidence</b><span>Alert the dispatcher and show the sources, because strong is still not certain. Example: blue-door sedan seen 500 m east.</span></div>
+    <div class="ax v">Uncertain</div>
+    <div class="cell c-log"><b>Log only</b><span>Keep it searchable on the timeline. Example: a parked SUV on Oak, probably unrelated.</span></div>
+    <div class="cell c-ask"><b>Ask a person, first in line</b><span>Priority review, never an automatic link. Example: an earlier AVA report that may be the same car.</span></div>
+   </div>
+   <ul class="dl">
+    <li>Most rules use one dial: if two reports are probably linked, alert. That is how the storm produces 14 alerts and buries the one about a trapped person.</li>
+    <li>Splitting the dials lets the system automate what is certain but routine, and spend people’s attention on what is uncertain or high-stakes.</li>
+    <li>An interruption is a request to verify, never an instruction to responders. Changes to CAD or to units follow the agency’s own rules and a person’s decision.</li>
+    <li>Links stay provisional. New evidence can confirm or withdraw one (see “Second look”), the original reports are never overwritten, a rejected link is not suggested again without new evidence, and a withdrawn link that reached the field triggers a correction.</li>
+   </ul>
+  </div>
+ </div>
+</section>
+
+<section class="band llm" aria-label="Where LLMs fit">
+ <div class="wrap">
+  <h2>Where LLMs fit: understanding and explaining, not the final call</h2>
+  <div class="pipe">
+   <div class="stn t-ai"><i>Speech model</i><b>Transcribe</b><span>Live call and radio audio to text, with timestamps.</span><small>Simulator: written text</small></div>
+   <div class="stn t-ai"><i>LLM</i><b>Extract</b><span>Vehicle, colour, place, direction, incident type, and how sure the caller sounded.</span><small>Simulator: hand-written fields</small></div>
+   <div class="stn t-ru"><i>Rules + semantic search</i><b>Find candidates</b><span>Time and reachable-distance gate, plus reports that mean the same thing in other words.</span><small>Simulator: rules built; semantic search not yet</small></div>
+   <div class="stn t-ru"><i>Calibrated rules</i><b>Score</b><span>Evidence weights, including contradictions. Incident and vehicle scored separately.</span><small>Simulator: built</small></div>
+   <div class="stn t-ru"><i>Policy</i><b>Decide</b><span>Link, ask a person, or keep separate. Re-check as evidence arrives.</span><small>Simulator: built</small></div>
+   <div class="stn t-ai"><i>LLM</i><b>Explain</b><span>One plain sentence on why reports were linked, citing the sources.</span><small>Simulator: listed reasons</small></div>
+   <div class="stn t-pp"><i>People</i><b>Verify</b><span>The dispatcher confirms, rejects or acts. Every link can be undone.</span><small>Simulator: modelled reviewer</small></div>
+  </div>
+  <div class="two">
+   <div>
+    <h3>What LLMs are good at here</h3>
+    <ul class="dl">
+     <li>Pulling structured details out of messy, emotional speech.</li>
+     <li>Matching descriptions that are worded differently, like the caller on 5th St who mentions “that tree on Cedar”.</li>
+     <li>Explaining a suggested link in one line the dispatcher can check.</li>
+    </ul>
+   </div>
+   <div>
+    <h3>Why they should not make the final call</h3>
+    <ul class="dl">
+     <li>The same input can produce different answers between runs.</li>
+     <li>The reasoning is hard to audit after an incident.</li>
+     <li>The confidence an LLM states is not calibrated, so it cannot set alert thresholds on its own.</li>
+     <li>An LLM’s judgement can still be one input to the score, with a weight measured on real data.</li>
+    </ul>
+   </div>
+  </div>
+ </div>
+</section>
+
+<style>
+.meth{border-top:1px solid var(--rule)}
+.meth h2{font-size:clamp(26px,3.4vw,38px);max-width:32ch}
+.route{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:0;margin-top:26px;counter-reset:st}
+.st{position:relative;padding:44px 14px 0 0}
+.st::before{content:"";position:absolute;left:0;right:0;top:15px;height:4px;background:var(--acc)}
+.st::after{content:"";position:absolute;left:0;top:6px;width:22px;height:22px;border-radius:50%;background:var(--bg);border:4px solid var(--acc)}
+.st:last-child::before{right:auto;width:30px}
+.st h3{font-size:19px;margin-bottom:6px}
+.st p{margin:0;font-size:15px;color:var(--mut)}
+.two{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:40px;margin-top:40px}
+.two h3{font-size:22px;margin-bottom:10px}
+.wtab td{padding:8px 10px;font-size:15px}
+.wtab td.n{font-weight:600}
+.src{list-style:none;padding:0;margin:0;display:grid;gap:12px}
+.src li{font-size:15px;line-height:1.45}
+.src a{color:var(--acc);font-weight:600}
+.lim{background:var(--soft)}
+.lim .two{margin-top:0}
+.lim ul{margin:0;padding-left:20px;display:grid;gap:8px;font-size:15px}
+@media(max-width:900px){.route{grid-template-columns:minmax(0,1fr)}.st{padding:0 0 18px 40px}.st::before{left:9px;right:auto;top:0;bottom:0;width:4px;height:auto}.st::after{left:0;top:2px}.st:last-child::before{display:none}.two{grid-template-columns:minmax(0,1fr);gap:28px}}
+</style>
+<section class="band meth" aria-label="Method">
+ <div class="wrap">
+  <h2>Under the hood: rules find candidates, evidence scores them, people confirm the unsure ones</h2>
+  <div class="route">
+   <div class="st"><h3>Normalise</h3><p>Every source becomes one observation: time, place, incident type, vehicle colour, type, marks, state and direction, plus any incident number it names. The caller’s own words are kept.</p></div>
+   <div class="st"><h3>Gate</h3><p>Only open incidents within 15 minutes (30 for an earlier suspicious-vehicle report) and within reach: 150 m, or for a moving vehicle 150 m plus 15 m/s since its last sighting, up to 1.5 km.</p></div>
+   <div class="st"><h3>Score</h3><p>Add up evidence weights, including penalties for contradictions such as a parked car against a fleeing one. Location is compared with what callers said, not the CAD address.</p></div>
+   <div class="st"><h3>Decide</h3><p>4.0 or more: link, provisional and reversible. 2.0 to 4.0: suggest it for a person to confirm. Below 2.0: keep separate.</p></div>
+   <div class="st"><h3>Alert</h3><p>Interrupt only for a new critical detail, an address mismatch, or a unit working from an out-of-date description. Repeat calls join the incident quietly.</p></div>
+  </div>
+  <div class="two">
+   <div>
+    <h3>Evidence weights</h3>
+    <div class="scroll"><table class="wtab"><tbody>
+     <tr><td>Radio or CAD names the incident number</td><td class="n">+4</td></tr>
+     <tr><td>Distinctive detail matches (blue door, no plates)</td><td class="n">+3</td></tr>
+     <tr><td>Within 150 m of a report in the incident</td><td class="n">+2</td></tr>
+     <tr><td>Along the vehicle’s reported direction, reachable in time</td><td class="n">+1.5</td></tr>
+     <tr><td>Colour agrees / disagrees</td><td class="n">+1.5 / −1.5</td></tr>
+     <tr><td>Within 5 min / within 15 min</td><td class="n">+1 / +0.5</td></tr>
+     <tr><td>Same incident type / compatible type</td><td class="n">+1 / +0.5</td></tr>
+     <tr><td>Vehicle type agrees / differs</td><td class="n">+0.5 / −0.3</td></tr>
+     <tr><td>Parked car against a car that was fleeing</td><td class="n">−2</td></tr>
+     <tr><td>Different kind of emergency (medical against crime)</td><td class="n">−2.5</td></tr>
+    </tbody></table></div>
+    <p class="note">Vehicle type gets a small penalty and colour a large one because witnesses get car models wrong far more often than colours. The weights are hand-set for this demo; in production they would be learned and calibrated on labelled incidents.</p>
+   </div>
+   <div>
+    <h3>What this builds on</h3>
+    <ul class="src">
+     <li><a href="https://www.aurelian.com/situational-awareness">Aurelian situational awareness</a>: groups related calls into one incident, puts calls, radio and CAD on one timeline, and gives the caller-said-E, CAD-shows-W example that the third scenario borrows.</li>
+     <li><a href="https://www.prepared911.com/blog/related-incidents-launch-calltaker-dispatcher-911">Prepared related incidents</a>: matches on exact phone number or an address within about 500 ft. The “address match” approach here follows that rule.</li>
+     <li><a href="https://active911.atlassian.net/wiki/spaces/AED/pages/234324240/Duplicate+Alert+Options">Active911 duplicate alerts</a>: default duplicate rule of 10 minutes and 0.05 miles, with a re-page on each update. The “same place, same time” approach follows it.</li>
+     <li><a href="https://www.census.gov/content/dam/Census/library/working-papers/1993/adrm/rr93-8.pdf">Fellegi–Sunter record linkage</a>: the classic three-way rule of link, possible link for clerical review, and non-link, with thresholds set by tolerable error rates.</li>
+     <li><a href="https://arxiv.org/abs/2603.24856">NENA EIDO and SentinelAI (2026)</a>: the emergency incident data standard keeps incidents, calls and entities such as vehicles as separate parts, which is why same incident and same vehicle are scored apart.</li>
+     <li><a href="https://link.springer.com/10.1186/s12911-017-0430-8">Alert fatigue research</a>: in clinical decision support, 49–96% of alerts are overridden, and repeated alerts are a main cause.</li>
+     <li><a href="https://www.psychologytoday.com/intl/blog/the-forensic-view/202101/finding-the-bad-guys-car">Eyewitness memory for vehicles</a>: people make more mistakes about a car’s model than its colour.</li>
+    </ul>
+   </div>
+  </div>
+ </div>
+</section>
+
+<section class="band lim" aria-label="Limits">
+ <div class="wrap two">
+  <div>
+   <h3>What this does not show</h3>
+   <ul>
+    <li>Five hand-written scenarios are a demonstration of failure modes, not an evaluation.</li>
+    <li>People reviewing suggestions are modelled as always right, starting 25 s after a suggestion and taking 20 s each. A missed detail is relayed by hand in 3 minutes, or 5 for a wrong address. These are assumptions to make trade-offs visible, not measurements.</li>
+    <li>The baseline approaches are simplified readings of public descriptions, not those products’ full behaviour. The text approach is a word-overlap stand-in, not a language model.</li>
+    <li>My design misses the storm caller on 5th St: 225 m away with no moving vehicle, so it falls outside the gate. Wording alone catches it.</li>
+    <li>The reviewer can only reject a wrong suggestion because the scenario knows the truth. Real reviewers make mistakes too, which is another reason to keep every link reversible.</li>
+   </ul>
+  </div>
+  <div>
+   <h3>What I would do next</h3>
+   <ul>
+    <li>Replay real, labelled incidents in shadow mode and measure link precision and recall, false alerts per dispatcher-hour and time to each critical detail.</li>
+    <li>Add semantic retrieval as an extra source of candidates, never as the decision, to catch cases like the 5th St caller.</li>
+    <li>Learn the weights from data and calibrate the 2.0 and 4.0 thresholds against the error rates each agency will accept.</li>
+    <li>Keep every link reversible with its reasons attached, so a person can undo a wrong merge in one step.</li>
+   </ul>
+   <h3 style="margin-top:28px">What I would ask the Aurelian team</h3>
+   <ul>
+    <li>Do dispatchers confirm links between calls today, or does the system suggest them?</li>
+    <li>How do you handle a link that turns out to be wrong after it has reached the field?</li>
+    <li>Where do you draw the line for interrupting someone during a surge?</li>
+   </ul>
+  </div>
+ </div>
+</section>
+
+<script src="sim.js"></script>
+<script>
+{
+const { S, ENG, RESULTS, fmt, D } = SIM;
+const EK = ['prox', 'addr', 'text', 'hybrid'];
+const SK = ['hybridH', 'hybrid', 'hybridA'];
+const SN = { hybridH: 'Person confirms all', hybrid: 'By confidence (my design)', hybridA: 'Fully automatic' };
+const RAD = { prox: 80, addr: 152, hybrid: 150, hybridH: 150, hybridA: 150 };
+const isH = k => k.startsWith('hybrid');
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const st = { sc: 0, eng: 'hybrid', k: 3, sel: null, truth: false, all: false, asked: {}, ask: false, reveal: false };
+let timer = null;
+
+const sc = () => S[st.sc];
+const R = () => RESULTS[sc().id][st.eng];
+const N = () => sc().reports.length;
+const idxOf = id => sc().reports.findIndex(r => r.id === id);
+const num = id => idxOf(id) + 1;
+const now = () => st.k === 0 ? 0 : st.k >= N() ? sc().reports[N() - 1].t + 120 : sc().reports[st.k - 1].t;
+const delayTxt = d => d == null ? 'Never' : d === 0 ? 'At once' : d < 60 ? `${d} s` : `${Math.floor(d / 60)} min ${d % 60 ? (d % 60) + ' s' : ''}`.trim();
+const SRC = { '911': '911 call', AVA: 'AVA non-emergency', Radio: 'Radio', CAD: 'CAD record' };
+const shape = (src, x, y, r, extra) => {
+  const f = `fill="var(--c${src})" stroke="#003a32" stroke-width="2" ${extra || ''}`;
+  if (src === 'AVA') return `<rect x="${x - r}" y="${y - r}" width="${2 * r}" height="${2 * r}" rx="${r * .35}" ${f}/>`;
+  if (src === 'Radio') return `<path d="M${x} ${y - r * 1.2}L${x + r * 1.1} ${y + r * .8}L${x - r * 1.1} ${y + r * .8}Z" ${f}/>`;
+  if (src === 'CAD') return `<path d="M${x} ${y - r * 1.15}L${x + r * 1.15} ${y}L${x} ${y + r * 1.15}L${x - r * 1.15} ${y}Z" ${f}/>`;
+  return `<circle cx="${x}" cy="${y}" r="${r}" ${f}/>`;
+};
+const dot = src => `<svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true">${shape(src, 7, 7, 5)}</svg>`;
+
+function snap() { const s = R().snaps; return st.k >= N() ? s[s.length - 1] : st.k ? s[st.k - 1] : {}; }
+
+function tabs() {
+  $('scTabs').innerHTML = S.map((s, i) => `<button type="button" data-sc="${i}" aria-pressed="${i === st.sc}">${esc(s.name)}</button>`).join('');
+  $('engTabs').innerHTML = EK.map(k => `<button type="button" data-eng="${k}" aria-pressed="${k === 'hybrid' ? isH(st.eng) : k === st.eng}">${esc(ENG[k].name)}</button>`).join('');
+  $('stratGrp').hidden = !isH(st.eng);
+  $('stratTabs').innerHTML = SK.map(k => `<button type="button" data-eng="${k}" aria-pressed="${k === st.eng}">${esc(SN[k])}</button>`).join('');
+  $('blurb').textContent = sc().blurb;
+  $('enote').textContent = ENG[st.eng].note;
+  $('legend').innerHTML = ['911', 'AVA', 'Radio', 'CAD'].filter(s => sc().reports.some(r => r.src === s)).map(s => `<span>${dot(s)}${SRC[s]}</span>`).join('') +
+    '<span><svg width="26" height="8"><line x1="1" y1="4" x2="25" y2="4" stroke="#e6f5c8" stroke-width="3"/></svg>Linked</span><span><svg width="26" height="8"><line x1="1" y1="4" x2="25" y2="4" stroke="#fff" stroke-width="2" stroke-dasharray="4 4"/></svg>Suggested, awaiting a person</span>' +
+    (sc().reports.some(r => r.clears) ? '<span><svg width="26" height="8"><line x1="1" y1="4" x2="25" y2="4" stroke="#ffd27a" stroke-width="2" stroke-dasharray="2 4"/></svg>Withdrawn link</span>' : '') +
+    (st.truth ? '<span><svg width="26" height="8"><line x1="1" y1="4" x2="25" y2="4" stroke="#ff6f59" stroke-width="3"/></svg>Wrong link</span>' : '');
+}
+
+function draw() {
+  const s = $('map'), W = s.clientWidth, H = s.clientHeight;
+  if (!W || !H) return;
+  const c = sc(), [x0, y0, x1, y1] = c.box, pad = 26;
+  const k = Math.min((W - 2 * pad) / (x1 - x0), (H - 2 * pad) / (y1 - y0));
+  const ox = (W - (x1 - x0) * k) / 2, oy = (H - (y1 - y0) * k) / 2;
+  const P = p => [ox + (p[0] - x0) * k, oy + (p[1] - y0) * k];
+  let h = '';
+  const rect = (r, label) => { const [a, b] = P([r[0], r[1]]); h += `<rect x="${a}" y="${b}" width="${r[2] * k}" height="${r[3] * k}" rx="6" fill="rgba(230,245,200,.10)" stroke="rgba(230,245,200,.25)"/><text x="${a + 6}" y="${b + 16}" font-size="12" fill="#cfe6c0">${label}</text>`; };
+  if (c.park) rect(c.park, 'Park');
+  (c.rects || []).forEach(x => rect(x, esc(x[4])));
+  if (c.school) rect(c.school, 'School');
+  c.streets.forEach(l => {
+    const [a, b] = P(l.a), [e, f] = P(l.b);
+    h += `<line x1="${a}" y1="${b}" x2="${e}" y2="${f}" stroke="#0e5f51" stroke-width="${l.n ? 9 : 6}" stroke-linecap="round"/>`;
+    if (l.n) { const vert = Math.abs(a - e) < 1; h += vert ? `<text x="${a + 7}" y="${Math.max(b, f) - 6}" font-size="12" fill="#a9cfc2">${esc(l.n)}</text>` : `<text x="${Math.min(a, e) + 4}" y="${b - 9}" font-size="12" fill="#a9cfc2">${esc(l.n)}</text>`; }
+  });
+  // scale bar
+  const sb = 100 * k; h += `<line x1="${14}" y1="${H - 14}" x2="${14 + sb}" y2="${H - 14}" stroke="#d7ebe3" stroke-width="2"/><text x="${14}" y="${H - 20}" font-size="12" fill="#d7ebe3">100 m</text>`;
+  const shown = c.reports.slice(0, st.k), res = R(), tnow = now();
+  const sel = st.sel && idxOf(st.sel) < st.k ? st.sel : shown.length ? shown[shown.length - 1].id : null;
+  // gate circle
+  if (sel) {
+    const r = c.reports[idxOf(sel)], [a, b] = P(r.loc);
+    const rad = RAD[st.eng];
+    if (rad) h += `<circle cx="${a}" cy="${b}" r="${rad * k}" fill="none" stroke="rgba(255,255,255,.4)" stroke-dasharray="3 5"/><text x="${a}" y="${b - rad * k - 6}" font-size="12" fill="#d7ebe3" text-anchor="middle">${rad} m</text>`;
+  }
+  // edges
+  shown.forEach(r => {
+    const d = res.dec[r.id];
+    if (!d.target || (d.action !== 'auto' && d.action !== 'suggest')) return;
+    const t = c.reports[idxOf(d.target)];
+    const [a, b] = P(t.loc), [e, f] = P(r.loc);
+    const wrong = t.truth !== r.truth;
+    if (d.action === 'suggest') {
+      const done = d.review.done <= tnow;
+      if (done && !d.review.ok) return;
+      h += `<line x1="${a}" y1="${b}" x2="${e}" y2="${f}" stroke="${done ? '#e6f5c8' : '#ffffff'}" stroke-width="${done ? 3 : 2}" ${done ? '' : 'stroke-dasharray="5 5"'} opacity=".9"/>`;
+    } else if (d.withdrawnAt != null && d.withdrawnAt <= tnow) {
+      h += `<line x1="${a}" y1="${b}" x2="${e}" y2="${f}" stroke="#ffd27a" stroke-width="2.5" stroke-dasharray="2 6" stroke-linecap="round"/><text x="${(a + e) / 2 - 10}" y="${(b + f) / 2}" font-size="12" fill="#ffd27a" text-anchor="end">withdrawn</text>`;
+    } else { const area = r.itype === 'outage' && t.itype === 'outage'; h += `<line x1="${a}" y1="${b}" x2="${e}" y2="${f}" stroke="${st.truth && wrong ? '#ff6f59' : '#e6f5c8'}" stroke-width="${area ? 1.5 : 3}" opacity="${area ? .3 : .9}"/>`; }
+  });
+  // pins
+  const big = c.reports.length <= 8, rr = big ? 11 : 7;
+  shown.forEach((r, i) => {
+    const [a, b] = P(r.loc), last = i === shown.length - 1;
+    if (last) h += `<circle class="pulse" cx="${a}" cy="${b}" r="${rr + 3}" fill="none" stroke="#e6f5c8" stroke-width="2"/>`;
+    if (r.id === sel) h += `<circle cx="${a}" cy="${b}" r="${rr + 6}" fill="none" stroke="#fff" stroke-width="2"/>`;
+    h += `<g data-r="${r.id}" style="cursor:pointer">${shape(r.src, a, b, rr)}`;
+    if (big) h += `<text x="${a}" y="${b + 4}" font-size="12" font-weight="700" text-anchor="middle" fill="#0b2a24" style="stroke:none">${i + 1}</text>`;
+    h += `<title>${esc('#' + (i + 1) + ' ' + r.who + ': ' + r.sum)}</title></g>`;
+    if (st.truth && big) h += `<text x="${a + rr + 4}" y="${b - rr}" font-size="12" font-weight="600" fill="#ffd9a8">${esc(r.truth.replace('I', 'Inc '))}</text>`;
+  });
+  s.innerHTML = h;
+  $('mapnote').textContent = st.eng === 'text' ? 'Wording only: no distance used' : `Dashed ring: ${RAD[st.eng]} m around the selected report`;
+}
+const ro = new ResizeObserver(() => draw()); ro.observe($('map'));
+
+function feed() {
+  const c = sc(), res = R(), tnow = now(), items = [];
+  const vis = id => idxOf(id) < st.k;
+  res.interrupts.filter(i => vis(i.rid)).forEach(i => items.push({ t: i.t, o: 1, tag: i.buried ? 'Buried' : i.kind === 'corr' ? 'Correction' : i.kind === 'crit' ? 'Interrupt' : 'Re-alert', cls: i.kind === 'corr' ? 'cor' : i.kind === 'crit' ? 'crit' : 'dup', bur: i.buried, ev: i.ev, text: i.text + (i.buried ? ' (4th alert in 2 min: noticed about 90 s late)' : '') }));
+  c.reports.slice(0, st.k).forEach(r => {
+    const d = res.dec[r.id];
+    if (d.action !== 'suggest') return;
+    const tg = c.reports[idxOf(d.target)];
+    items.push({ t: r.t, o: 0, tag: 'Review', cls: 'rev', text: `#${num(r.id)} ${r.who} may belong with #${num(tg.id)} ${tg.who}` });
+    if (d.review.done <= tnow) items.push({ t: d.review.done, o: 2, tag: d.review.ok ? 'Confirmed' : 'Rejected', cls: d.review.ok ? 'ok' : 'no', text: d.review.ok ? `A person linked #${num(r.id)} to #${num(tg.id)}` : `A person kept #${num(r.id)} separate from #${num(tg.id)}` });
+  });
+  items.sort((a, b) => b.t - a.t || b.o - a.o);
+  const ni = res.interrupts.filter(i => vis(i.rid)).length;
+  $('feedn').textContent = `${ni} interruption${ni === 1 ? '' : 's'}`;
+  $('feed').innerHTML = items.length ? items.map(i => `<li class="${i.bur ? 'bur' : ''}"><time>${fmt(i.t)}</time><span class="tag ${i.cls}">${i.tag}</span>${esc(i.text)}${i.ev ? `<span class="ev">Evidence: ${i.ev.map(x => '#' + num(x) + ' ' + esc(c.reports[idxOf(x)].who.split(' ·')[0])).join(', ')}</span>` : ''}</li>`).join('') : '<li><p class="empty">Nothing has been flagged to the dispatcher yet.</p></li>';
+}
+
+function board() {
+  const c = sc(), of = snap(), groups = new Map();
+  c.reports.slice(0, st.k).forEach(r => { const g = of[r.id]; if (!groups.has(g)) groups.set(g, []); groups.get(g).push(r); });
+  $('boardn').textContent = `${groups.size} open`;
+  const list = [...groups.values()].sort((a, b) => b[b.length - 1].t - a[a.length - 1].t);
+  $('board').innerHTML = list.length ? list.map(g => {
+    const truths = new Set(g.map(r => r.truth)), mix = truths.size > 1;
+    const show = g.slice(0, 6);
+    const lead = g.find(r => r.src === '911') || g[0];
+    return `<div class="card ${st.truth && mix ? 'mix' : ''}"><b>${esc(lead.sum)}</b>${st.truth && mix ? `<span class="mixn">Mixes ${truths.size} real incidents</span>` : ''}<div class="chips">${show.map(r => `<button type="button" class="chip" data-r="${r.id}" aria-pressed="${r.id === st.sel}">${dot(r.src)}#${num(r.id)} ${esc(r.who)}</button>`).join('')}${g.length > 6 ? `<span class="chip">+${g.length - 6} more</span>` : ''}</div></div>`;
+  }).join('') : '<p class="empty">Press Play or Next report to start.</p>';
+}
+
+function why() {
+  const c = sc(), shown = c.reports.slice(0, st.k);
+  if (!shown.length) { $('why').innerHTML = '<p class="empty">No reports yet.</p>'; return; }
+  const r = st.sel && idxOf(st.sel) < st.k ? c.reports[idxOf(st.sel)] : shown[shown.length - 1];
+  const d = R().dec[r.id], tg = d.target ? c.reports[idxOf(d.target)] : null;
+  let verd, right;
+  if (d.action === 'skip') { verd = 'Not read: radio is not one of this approach’s inputs'; right = false; }
+  else if (d.action === 'auto' && d.withdrawnAt != null && d.withdrawnAt <= now()) { verd = `Linked to #${num(tg.id)} ${tg.who}, then withdrawn`; right = tg.truth !== r.truth; }
+  else if (d.action === 'auto') { verd = `Linked to #${num(tg.id)} ${tg.who}`; right = tg.truth === r.truth; }
+  else if (d.action === 'suggest') { verd = `Suggested: may belong with #${num(tg.id)} ${tg.who}`; right = tg.truth === r.truth; }
+  else { verd = 'Kept as a separate incident'; right = !c.reports.slice(0, idxOf(r.id)).some(p => p.truth === r.truth); }
+  const rv = d.action === 'suggest' ? `<p class="tr">A person reviews it at ${fmt(d.review.done)} and ${d.review.ok ? 'confirms the link' : 'rejects it'}.</p>` : '';
+  const li = x => `<li><span class="wt ${x.w == null ? 'z' : x.w > 0 ? 'p' : x.w < 0 ? 'm' : 'z'}">${x.w == null ? '' : (x.w > 0 ? '+' : x.w < 0 ? '−' : '') + Math.abs(x.w)}</span><span>${esc(x.k)}</span></li>`;
+  const wted = d.reasons.filter(x => x.w != null).sort((a, b) => Math.abs(b.w) - Math.abs(a.w));
+  const tot = d.reasons.filter(x => x.w == null);
+  const top = [...wted.slice(0, 4), ...tot.slice(-1)].map(li).join('');
+  const restArr = [...wted.slice(4), ...tot.slice(0, -1)], restN = restArr.length, rest = restArr.map(li).join('');
+  const inc = d.action === 'auto' ? (d.withdrawnAt != null && d.withdrawnAt <= now() ? 'Was linked; withdrawn when new evidence contradicted it' : 'Linked (provisional)') : d.action === 'suggest' ? 'Possible: waiting for a person' : d.action === 'skip' ? 'Not assessed' : 'Kept separate';
+  const veh = isH(st.eng) ? (d.vehicle || 'No vehicle details to compare') : 'Not assessed by this approach';
+  const wd = d.withdrawnAt != null && d.withdrawnAt <= now() ? `<p class="wd">Withdrawn at ${fmt(d.withdrawnAt)} by #${num(d.withdrawnBy)} ${esc(c.reports[idxOf(d.withdrawnBy)].who)}. The original report is kept.</p>` : '';
+  $('why').innerHTML = `<div class="meta">#${num(r.id)} · ${esc(r.who)} · ${fmt(r.t)}</div><p class="verd">${esc(verd)}</p>${wd}<div class="vd"><b>Same incident</b><span>${esc(inc)}</span><b>Same vehicle</b><span>${esc(veh)}</span></div><ul class="rs">${top}</ul>${rest ? `<details class="more"><summary>${restN} more reasons and the caller’s words</summary><ul class="rs">${rest}</ul><p class="quote">${esc(r.text)}</p></details>` : `<p class="quote">${esc(r.text)}</p>`}${rv}<p class="tr">Truth: ${esc(c.incidents[r.truth])}. <span class="${right ? 'y' : 'n'}">${right ? 'Right call.' : 'Wrong call.'}</span></p>`;
+}
+
+function rowsFor(keys, list, label) {
+  return keys.map(k => {
+    let tp = 0, fn = 0, fp = 0, ints = 0, bur = 0, ok = 0, tot = 0, worst = 0, never = false;
+    list.forEach(s => { const x = RESULTS[s.id][k]; tp += x.tp; fn += x.fn; fp += x.fp; ints += x.interrupts.length; bur += x.interrupts.filter(i => i.buried).length; x.facts.forEach(f => { tot++; if (f.delay != null && f.delay <= 60) ok++; if (f.delay == null) never = true; else worst = Math.max(worst, f.delay); }); });
+    const pct = tp + fn ? Math.round(tp / (tp + fn) * 100) : 100;
+    return `<tr class="${k === st.eng ? 'me' : ''}"><td data-l="${label}" class="en">${esc(label === 'Strategy' ? SN[k] : ENG[k].name)}<small>${esc(ENG[k].short)}</small></td><td data-l="Pairs linked"><div class="bar"><i><b style="width:${pct}%"></b></i><span>${pct}% · ${tp} of ${tp + fn}</span></div></td><td data-l="Wrong links" class="n ${fp ? 'badv' : ''}">${fp}</td><td data-l="Interruptions" class="n">${ints}${bur ? ` <span class="badv">(${bur} buried)</span>` : ''}</td><td data-l="Within 1 min" class="n">${ok} of ${tot}</td><td data-l="Slowest" class="n ${never || worst > 60 ? 'badv' : ''}">${never ? 'Never surfaced' : delayTxt(worst)}</td></tr>`;
+  }).join('');
+}
+function score() {
+  const list = st.all ? S : [sc()];
+  $('tbl').tBodies[0].innerHTML = rowsFor(EK, list, 'Approach');
+  $('tbl2').tBodies[0].innerHTML = rowsFor(SK, S, 'Strategy');
+  $('scoreTitle').textContent = st.all ? 'Across all five scenarios' : `How the four approaches handle “${sc().name}”`;
+  $('finding').textContent = finding();
+  [...$('allTabs').children].forEach(b => b.setAttribute('aria-pressed', String(b.dataset.all === (st.all ? '1' : '0'))));
+}
+
+function finding() {
+  const X = id => RESULTS[id];
+  const f = (id, k, fid) => X(id)[k].facts.find(z => z.id === fid);
+  if (st.all) {
+    const H = S.reduce((a, s) => a + X(s.id).hybrid.interrupts.length, 0), P = S.reduce((a, s) => a + X(s.id).prox.interrupts.length, 0), T = S.reduce((a, s) => a + X(s.id).text.interrupts.length, 0);
+    return `In this simulation, across all five scenarios, my design interrupts ${H} times against ${P} for the place-and-time rule and ${T} for wording alone, with no wrong links left standing. Its one miss is the storm caller on 5th St, which shows where semantic search should add candidates.`;
+  }
+  const id = sc().id;
+  if (id === 'van') return `Rules tied to one address lose a car that keeps moving. Only the evidence-weighted design links all ${X(id).hybrid.tp} report pairs, gets the blue-door description to the dispatcher at once, and flags that Unit 12 is still looking for a van.`;
+  if (id === 'decoy') return `The place-and-time rule merges the medical call into the robbery, so in this simulation the patient’s details reach EMS ${delayTxt(f(id, 'prox', 'f_med').delay)} late; wording alone makes the same mistake. Contradictions (parked against fleeing, medical against robbery) keep the two apart.`;
+  if (id === 'second') return `Every provisional link can be wrong. Here my design links a Route 2 sighting and alerts on it, then withdraws the link when Unit 5 clears that pickup, keeps the original report, sends a correction, and goes on to link the real suspect vehicle behind Elm St.`;
+  if (id === 'eastwest') return `Every approach that trusts the CAD address finds the mix-up only when the engine reaches West Main, about ${delayTxt(f(id, 'prox', 'f_mismatch').delay)} in. Checking the record against what callers said catches it as soon as the record is created.`;
+  const p = X(id).prox, t = X(id).text;
+  return `In this simulation, re-alerting on every repeat sends ${p.interrupts.length} alerts (${p.interrupts.filter(i => i.buried).length} buried in bursts) and the trapped-person alert arrives late; wording alone sends ${t.interrupts.length}. Folding repeats in quietly needs ${X(id).hybrid.interrupts.length}. My design does miss the caller on 5th St, which wording alone catches.`;
+}
+
+function ask() {
+  const c = sc(), box = $('ask');
+  if (!c.pauseAt || (!st.ask && !st.reveal)) { box.hidden = true; return; }
+  box.hidden = false;
+  if (st.ask) {
+    box.innerHTML = `<h3>Your call: same incident?</h3><p>Caller 2 reports a parked black sedan with a man inside who is not moving, 60 m from the robbery and 2½ minutes after it.</p><div class="row"><button class="btn" type="button" data-ans="same">Same incident</button><button class="btn" type="button" data-ans="sep">Separate</button></div>`;
+    return;
+  }
+  const a = st.asked[c.id], did = EK.map(k => { const d = RESULTS[c.id][k].dec[c.pauseAt]; const txt = d.action === 'auto' ? 'linked it to the robbery' : d.action === 'suggest' ? 'suggested the robbery; a person rejected it' : 'kept it separate'; return `<li><b>${esc(ENG[k].name)}</b>: <span class="${d.action === 'auto' ? 'bad' : 'good'}">${txt}</span></li>`; }).join('');
+  box.innerHTML = `<h3>${a === 'sep' ? 'Right: they are separate.' : 'They are separate.'}</h3><p>The robber’s car was fleeing; this one is parked with a driver who needs an ambulance. Here is what each approach did:</p><ul>${did}</ul><div class="row"><button class="btn" type="button" data-cont="1">Continue</button></div>`;
+}
+
+function controls() {
+  $('rng').max = N(); $('rng').value = st.k;
+  $('clock').textContent = fmt(now());
+  $('stepn').textContent = `${st.k} of ${N()} reports`;
+  $('playBtn').textContent = timer ? 'Pause' : st.k >= N() ? 'Replay' : 'Play';
+}
+
+function render() { tabs(); controls(); draw(); feed(); board(); why(); score(); ask(); }
+
+function setK(k) {
+  const c = sc(), p = c.pauseAt ? idxOf(c.pauseAt) : -1;
+  k = Math.max(0, Math.min(N(), k));
+  if (p >= 0 && !st.asked[c.id] && k > p) { k = p; st.ask = true; stop(); }
+  st.k = k; st.sel = null; render();
+}
+function stop() { if (timer) clearInterval(timer); timer = null; }
+function play() {
+  if (timer) { stop(); controls(); return; }
+  if (st.k >= N()) st.k = 0;
+  timer = setInterval(() => { if (st.k >= N() || st.ask || st.reveal) { stop(); controls(); return; } setK(st.k + 1); }, sc().id === 'storm' ? 650 : 1500);
+  controls();
+}
+
+document.addEventListener('click', e => {
+  const t = e.target.closest('[data-sc],[data-eng],[data-r],[data-ans],[data-cont],[data-all]');
+  if (!t) return;
+  if (t.dataset.sc) { stop(); st.sc = +t.dataset.sc; st.ask = false; st.reveal = false; st.sel = null; st.k = { van: 3, storm: 12, second: 3 }[S[st.sc].id] || 2; if (S[st.sc].pauseAt && !st.asked[S[st.sc].id]) st.k = Math.min(st.k, idxOf(S[st.sc].pauseAt)); render(); }
+  else if (t.dataset.eng) { st.eng = t.dataset.eng; render(); }
+  else if (t.dataset.r) { st.sel = t.dataset.r; render(); }
+  else if (t.dataset.ans) { st.asked[sc().id] = t.dataset.ans; st.ask = false; st.reveal = true; st.k = idxOf(sc().pauseAt) + 1; st.sel = sc().pauseAt; render(); }
+  else if (t.dataset.cont) { st.reveal = false; render(); }
+  else if (t.dataset.all) { st.all = t.dataset.all === '1'; score(); }
+});
+$('playBtn').addEventListener('click', play);
+$('stepBtn').addEventListener('click', () => { stop(); setK(st.k + 1); });
+$('resetBtn').addEventListener('click', () => { stop(); st.reveal = false; st.ask = false; delete st.asked[sc().id]; setK(0); });
+$('rng').addEventListener('input', e => { stop(); setK(+e.target.value); });
+$('truth').addEventListener('change', e => { st.truth = e.target.checked; render(); });
+render();
+}
+</script>
+</body>
+</html>

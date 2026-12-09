@@ -1,0 +1,7 @@
+{
+  "name": "same-incident-simulator",
+  "version": "1.0.0",
+  "description": "Replay simulator for incident correlation and alerting in emergency dispatch",
+  "private": true,
+  "scripts": { "test": "node --test" }
+}
