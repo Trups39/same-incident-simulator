@@ -37,6 +37,10 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(-
 .links{display:flex;flex-wrap:wrap;gap:10px 22px;margin:12px 0 0}
 .links a{color:var(--lime);font-weight:600;text-decoration:underline;text-underline-offset:3px;min-height:32px;display:inline-flex;align-items:center}
 .links a:hover{color:#fff}
+.try{margin:14px 0 0;color:#d7ebe3;font-size:16px;display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px}
+.try b{color:#fff}
+.tbtn{border:0;background:var(--coral);color:#2a0b05;font-weight:700;border-radius:999px;padding:0 16px;min-height:40px}
+.tbtn:hover{filter:brightness(1.08)}
 .hd{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:24px;align-items:end}
 .ctl{display:flex;flex-wrap:wrap;gap:12px 28px;align-items:center;margin-top:20px}
 .grp{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
@@ -57,12 +61,11 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(-
     <h1>Same incident?</h1>
     <p class="lede">When is a possible connection between reports from AVA, 911 calls, radio and CAD reliable enough, and important enough, to interrupt a dispatcher?</p>
     <p class="links"><a href="https://youtu.be/1bkAc_TiO-M">Watch the 3-minute walkthrough</a><a href="https://github.com/Trups39/same-incident-simulator">View the code on GitHub</a></p>
+    <p class="try"><b>New here?</b> Start with <button type="button" class="tbtn" data-sc="1">▶ The decoy</button> It plays by itself and stops to ask for your call.</p>
    </div>
   </div>
   <div class="ctl">
-   <div class="grp" role="group" aria-label="Scenario"><span class="lab">Scenario</span><div class="seg" id="scTabs"></div></div>
-   <div class="grp" role="group" aria-label="Approach"><span class="lab">Approach</span><div class="seg" id="engTabs"></div></div>
-   <div class="grp" role="group" aria-label="Strategy" id="stratGrp"><span class="lab">Strategy</span><div class="seg" id="stratTabs"></div></div>
+   <div class="grp" role="group" aria-label="Scenario"><span class="lab">Pick a scenario</span><div class="seg" id="scTabs"></div></div>
   </div>
   <p class="blurb" id="blurb"></p>
  </div>
@@ -75,6 +78,32 @@ button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(-
 .cg>.pn:nth-child(3) .cards{grid-template-columns:repeat(auto-fill,minmax(280px,1fr));max-height:none}
 .pn{background:var(--g2);border:1px solid var(--g3);border-radius:14px;padding:14px 16px}
 .pn h2{font-size:18px;margin-bottom:8px;display:flex;justify-content:space-between;gap:10px;align-items:baseline}
+.cg2{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:16px;align-items:start}
+.cg3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;align-items:start;margin-top:14px}
+.story{display:flex;flex-direction:column;gap:12px}
+.sk{font:600 13px Inter,sans-serif;color:#a9cfc2}
+.sw{display:inline-flex;align-items:center;gap:6px;font-size:14px;color:#d7ebe3}
+.sth{font:700 21px/1.3 "Inter Tight",sans-serif;margin:0;color:#fff}
+.sr{border-radius:10px;padding:10px 12px;background:#073f36;font-size:15px;line-height:1.45;margin:0}
+.sr b{display:block;font-size:13px;color:#a9cfc2;font-weight:600;margin-bottom:2px}
+.sr .v{font-weight:700;margin-right:4px}.sr .v.ok{color:var(--lime)}.sr .v.bad{color:var(--coral)}
+.sr.me{border-left:4px solid var(--lime)}
+.sr.al{background:#3b1d17;border-left:4px solid var(--coral)}.sr.al.none{background:#073f36;border-left-color:#4b5f59}
+.tk{border-radius:10px;padding:12px 14px;background:var(--lime);color:#0b2a24;font-size:15px;line-height:1.45;margin:0}
+.tk b{display:block;font:700 18px "Inter Tight",sans-serif;margin-bottom:2px}
+.tk a{color:#0b2a24;font-weight:700}
+.intro{font-size:17px;line-height:1.5;color:#e8f3ee;margin:0}
+.advbtn{margin-top:16px;width:100%;min-height:48px;border:1px dashed #6fb5a2;background:transparent;color:#e6f5c8;border-radius:12px;font-weight:600;font-size:15px;padding:8px 14px}
+.advbtn:hover{background:#0a564a}
+#adv .ctl{margin-top:14px}
+.advrow{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;margin-top:8px}
+@media(max-width:900px){.cg2,.cg3{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){#mapnote{display:none}.sth{font-size:19px}}
+.howto{margin:0 0 12px;font-size:15px;color:#d7ebe3;background:#073f36;border-left:3px solid var(--lime);border-radius:8px;padding:10px 12px}
+.howto b{color:#fff}
+.cnt{font:600 14px Inter,sans-serif;letter-spacing:0;background:var(--lime);color:#0b2a24;border-radius:999px;padding:3px 10px;margin-left:8px;white-space:nowrap}
+.rc{display:inline-block;font:700 13px Inter,sans-serif;border-radius:999px;padding:3px 10px;margin-bottom:6px}
+.rc.ok{background:var(--lime);color:#0b2a24}.rc.bad{background:var(--coral);color:#2a0b05}
 .pn h2 small{font:500 13px Inter,sans-serif;color:#a9cfc2;letter-spacing:0}
 .fig{position:relative;min-height:500px;border-radius:10px;overflow:hidden;background:#003a32}
 .fig>svg{position:absolute;inset:0;width:100%;height:100%}
@@ -134,29 +163,36 @@ details.more{margin-top:6px;font-size:14px;color:#a9cfc2}details.more summary{cu
 </style>
 <section class="band console" aria-label="Simulation">
  <div class="wrap">
-  <div class="cg">
+  <div class="cg2">
    <div class="pn">
-    <h2>Map <small id="mapnote"></small></h2>
+    <h2>Map <span class="cnt" id="mapcount"></span><small id="mapnote"></small></h2>
     <div class="fig" id="fig"><svg id="map" role="img" aria-label="Street map of reports and links"></svg><div class="ask" id="ask" hidden></div></div>
     <div class="play">
-     <button class="btn" id="playBtn" type="button">Play</button>
-     <button class="btn gh" id="stepBtn" type="button">Next report</button>
+     <button class="btn gh" id="backBtn" type="button">← Back</button>
+     <button class="btn" id="stepBtn" type="button">Next report →</button>
+     <button class="btn gh" id="playBtn" type="button">▶ Play</button>
      <button class="btn gh" id="resetBtn" type="button">Restart</button>
      <span class="clock" id="clock">14:00:00</span>
-     <input class="rng" id="rng" type="range" min="0" max="5" value="3" aria-label="Reports shown">
-     <span class="stepn" id="stepn"></span>
     </div>
     <div class="legend" id="legend"></div>
-    <p class="enote" id="enote"></p>
-    <label class="tg"><input type="checkbox" id="truth"> Show ground truth</label>
-    <p class="fine">Concept by Trupti. Synthetic scenarios and my own rules; not Aurelian’s system or data.</p>
    </div>
-   <div class="side">
-    <div class="pn"><h2>What the dispatcher is told <small id="feedn"></small></h2><ul class="feed" id="feed"></ul></div>
-    <div class="pn"><h2>Why this decision <small>Click any pin to inspect it</small></h2><div id="why"></div></div>
-   </div>
-   <div class="pn"><h2>Incident board <small id="boardn"></small></h2><div class="cards" id="board"></div></div>
+   <div class="pn story" id="story" aria-live="polite"></div>
   </div>
+  <button type="button" class="advbtn" id="advBtn" aria-expanded="false" aria-controls="adv">Show the details: compare matching approaches, every alert, the scoring and the incident board</button>
+  <div id="adv" hidden>
+   <div class="ctl">
+    <div class="grp" role="group" aria-label="Approach"><span class="lab">How reports are matched</span><div class="seg" id="engTabs"></div></div>
+    <div class="grp" role="group" aria-label="Strategy" id="stratGrp"><span class="lab">What my design does with its score</span><div class="seg" id="stratTabs"></div></div>
+   </div>
+   <p class="enote" id="enote"></p>
+   <div class="advrow"><input class="rng" id="rng" type="range" min="0" max="5" value="3" aria-label="Reports shown"><span class="stepn" id="stepn"></span><label class="tg"><input type="checkbox" id="truth"> Show ground truth</label></div>
+   <div class="cg3">
+    <div class="pn"><h2>What the dispatcher is told <small id="feedn"></small></h2><ul class="feed" id="feed"></ul></div>
+    <div class="pn"><h2>Why this decision <small>Click any pin</small></h2><div id="why"></div></div>
+    <div class="pn"><h2>Incident board <small id="boardn"></small></h2><div class="cards" id="board"></div></div>
+   </div>
+  </div>
+  <p class="fine">Concept by Trupti. Synthetic scenarios and my own rules; not Aurelian’s system or data.</p>
  </div>
 </section>
 
@@ -185,7 +221,7 @@ tr.me td:first-child{box-shadow:inset 4px 0 0 var(--acc)}
 .sub{font-size:22px;margin-top:40px}
 @media(max-width:600px){table{font-size:14px}th,td{padding:6px 4px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--rule)}.stack td{display:flex;justify-content:space-between;gap:12px;border:0;padding:3px 4px;text-align:right}.stack td::before{content:attr(data-l);color:var(--mut);font-size:13px;text-align:left}.stack .bar{min-width:55%}}
 </style>
-<section class="band score" aria-label="Scoreboard">
+<section class="band score" id="scoreboard" aria-label="Scoreboard">
  <div class="wrap">
   <div class="sh">
    <h2 id="scoreTitle">How the four approaches did</h2>
@@ -241,10 +277,9 @@ tr.me td:first-child{box-shadow:inset 4px 0 0 var(--acc)}
     <div class="cell c-ask"><b>Ask a person, first in line</b><span>Priority review, never an automatic link. Example: an earlier AVA report that may be the same car.</span></div>
    </div>
    <ul class="dl">
-    <li>Most rules use one dial: if two reports are probably linked, alert. That is how the storm produces 14 alerts and buries the one about a trapped person.</li>
-    <li>Splitting the dials lets the system automate what is certain but routine, and spend people’s attention on what is uncertain or high-stakes.</li>
-    <li>An interruption is a request to verify, never an instruction to responders. Changes to CAD or to units follow the agency’s own rules and a person’s decision.</li>
-    <li>Links stay provisional. New evidence can confirm or withdraw one (see “Second look”), the original reports are never overwritten, a rejected link is not suggested again without new evidence, and a withdrawn link that reached the field triggers a correction.</li>
+    <li>One dial (“probably linked, so alert”) is how the storm produces 14 alerts and buries the one about a trapped person.</li>
+    <li>An interruption is a request to verify, never an instruction to responders.</li>
+    <li>Links stay provisional: new evidence can confirm or withdraw them (see “Second look”), and the original reports are never overwritten.</li>
    </ul>
   </div>
  </div>
@@ -276,8 +311,7 @@ tr.me td:first-child{box-shadow:inset 4px 0 0 var(--acc)}
     <ul class="dl">
      <li>The same input can produce different answers between runs.</li>
      <li>The reasoning is hard to audit after an incident.</li>
-     <li>The confidence an LLM states is not calibrated, so it cannot set alert thresholds on its own.</li>
-     <li>An LLM’s judgement can still be one input to the score, with a weight measured on real data.</li>
+     <li>Its stated confidence is not calibrated. Its judgement can be one input to the score, never the threshold.</li>
     </ul>
    </div>
   </div>
@@ -302,13 +336,24 @@ tr.me td:first-child{box-shadow:inset 4px 0 0 var(--acc)}
 .src li{font-size:15px;line-height:1.45}
 .src a{color:var(--acc);font-weight:600}
 .lim{background:var(--soft)}
-.lim .two{margin-top:0}
+.lim .two{margin-top:12px}
 .lim ul{margin:0;padding-left:20px;display:grid;gap:8px;font-size:15px}
+.lim h3{font-size:22px;margin-bottom:10px}
+details.more2{margin-top:22px}
+details.more2>summary{cursor:pointer;min-height:48px;display:inline-flex;align-items:center;gap:12px;font-weight:600;color:var(--acc);font-size:16px;list-style:none;border:1.5px solid var(--acc);border-radius:12px;padding:10px 18px;background:var(--bg);margin-top:10px}
+details.more2>summary::-webkit-details-marker{display:none}
+details.more2>summary::before{content:"";width:9px;height:9px;border-right:2.5px solid currentColor;border-bottom:2.5px solid currentColor;transform:rotate(-45deg);transition:transform .15s;flex:none}
+details.more2[open]>summary::before{transform:rotate(45deg)}
+details.more2>summary:hover{background:var(--soft)}
+details.more2>summary::after{content:"Click to open";font-weight:500;font-size:13px;color:var(--mut);margin-left:4px}
+details.more2[open]>summary::after{content:"Click to close"}
+details.more2[open]>summary{margin-bottom:14px}
 @media(max-width:900px){.route{grid-template-columns:minmax(0,1fr)}.st{padding:0 0 18px 40px}.st::before{left:9px;right:auto;top:0;bottom:0;width:4px;height:auto}.st::after{left:0;top:2px}.st:last-child::before{display:none}.two{grid-template-columns:minmax(0,1fr);gap:28px}}
 </style>
 <section class="band meth" aria-label="Method">
  <div class="wrap">
   <h2>Under the hood: rules find candidates, evidence scores them, people confirm the unsure ones</h2>
+  <details class="more2"><summary>Show the scoring pipeline, evidence weights and sources</summary>
   <div class="route">
    <div class="st"><h3>Normalise</h3><p>Every source becomes one observation: time, place, incident type, vehicle colour, type, marks, state and direction, plus any incident number it names. The caller’s own words are kept.</p></div>
    <div class="st"><h3>Gate</h3><p>Only open incidents within 15 minutes (30 for an earlier suspicious-vehicle report) and within reach: 150 m, or for a moving vehicle 150 m plus 15 m/s since its last sighting, up to 1.5 km.</p></div>
@@ -346,12 +391,22 @@ tr.me td:first-child{box-shadow:inset 4px 0 0 var(--acc)}
     </ul>
    </div>
   </div>
+  </details>
  </div>
 </section>
 
-<section class="band lim" aria-label="Limits">
- <div class="wrap two">
-  <div>
+<section class="band lim" aria-label="Limits and questions">
+ <div class="wrap">
+  <h3>What I would ask the Aurelian team</h3>
+  <ul>
+    <li>Do dispatchers confirm links between calls today, or does the system suggest them?</li>
+    <li>How do you handle a link that turns out to be wrong after it has reached the field?</li>
+    <li>Where do you draw the line for interrupting someone during a surge?</li>
+   </ul>
+  <p class="note">Honest limits: five synthetic scenarios, hand-set weights, a modelled reviewer, and one known miss (the storm caller on 5th St).</p>
+  <details class="more2"><summary>Limits of this demo, and what I would do next</summary>
+  <div class="two">
+   <div>
    <h3>What this does not show</h3>
    <ul>
     <li>Five hand-written scenarios are a demonstration of failure modes, not an evaluation.</li>
@@ -360,8 +415,8 @@ tr.me td:first-child{box-shadow:inset 4px 0 0 var(--acc)}
     <li>My design misses the storm caller on 5th St: 225 m away with no moving vehicle, so it falls outside the gate. Wording alone catches it.</li>
     <li>The reviewer can only reject a wrong suggestion because the scenario knows the truth. Real reviewers make mistakes too, which is another reason to keep every link reversible.</li>
    </ul>
-  </div>
-  <div>
+   </div>
+   <div>
    <h3>What I would do next</h3>
    <ul>
     <li>Replay real, labelled incidents in shadow mode and measure link precision and recall, false alerts per dispatcher-hour and time to each critical detail.</li>
@@ -369,13 +424,9 @@ tr.me td:first-child{box-shadow:inset 4px 0 0 var(--acc)}
     <li>Learn the weights from data and calibrate the 2.0 and 4.0 thresholds against the error rates each agency will accept.</li>
     <li>Keep every link reversible with its reasons attached, so a person can undo a wrong merge in one step.</li>
    </ul>
-   <h3 style="margin-top:28px">What I would ask the Aurelian team</h3>
-   <ul>
-    <li>Do dispatchers confirm links between calls today, or does the system suggest them?</li>
-    <li>How do you handle a link that turns out to be wrong after it has reached the field?</li>
-    <li>Where do you draw the line for interrupting someone during a surge?</li>
-   </ul>
+   </div>
   </div>
+  </details>
  </div>
 </section>
 
@@ -390,7 +441,7 @@ const RAD = { prox: 80, addr: 152, hybrid: 150, hybridH: 150, hybridA: 150 };
 const isH = k => k.startsWith('hybrid');
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-const st = { sc: 0, eng: 'hybrid', k: 3, sel: null, truth: false, all: false, asked: {}, ask: false, reveal: false };
+const st = { sc: 0, eng: 'hybrid', k: 1, sel: null, truth: false, all: false, asked: {}, ask: false, reveal: false };
 let timer = null;
 
 const sc = () => S[st.sc];
@@ -410,6 +461,66 @@ const shape = (src, x, y, r, extra) => {
 };
 const dot = src => `<svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true">${shape(src, 7, 7, 5)}</svg>`;
 
+const STORY = {
+  a0: ['AVA, the non-emergency line, takes a call: a black sedan with a blue door keeps circling the pharmacy block.', 'Nothing to link it to yet, so it is just logged. It matters 20 minutes later.'],
+  a1: ['A pharmacy break-in. Caller A says the thief escaped east in a black van.', 'Asks a person whether the earlier AVA report is related: same block and colour, but 20 minutes earlier and a different vehicle type. The person confirms it.'],
+  a2: ['Caller B, 500 m east, sees a black sedan with a blue door run a red light, heading east.', 'Links it: it is along the getaway direction, reachable in 90 seconds, and the blue door matches the AVA report. The dispatcher gets one alert to verify the new description.'],
+  a3: ['Unit 12 radios in: still looking for a black van near 6th.', 'Links the radio call to the incident and flags that Unit 12 is looking for a van, while two reports describe a sedan with a blue door.'],
+  a4: ['Caller C reports a black SUV parked on Oak since last night.', 'Keeps it separate: parked overnight, off the getaway route, nothing distinctive matches.'],
+  d0: ['A robbery at the corner store. The robber fled toward the park in a black sedan.', 'The first report, so it starts a new incident.'],
+  d1: ['Caller 2: a black sedan parked 60 m away, the man inside not moving.', 'Keeps it separate. This car is parked at the scene while the getaway car fled from it, and a medical call is a different kind of emergency.'],
+  d2: ['Caller 3: a black sedan with no plates speeds past, toward the park.', 'Links it to the robbery: same direction, reachable in time. Asks the dispatcher to verify the no-plates detail.'],
+  d3: ['Unit 7 radios: stopped a black sedan with no plates on Park Ave.', 'Links it: the radio names the robbery incident, and the no-plates detail matches.'],
+  d4: ['Caller 4 is with the man in the parked car: he is breathing but will not wake up.', 'Links it to the medical call, not the robbery, and alerts so EMS gets the update.'],
+  e0: ['A kitchen fire at 412 East Main.', 'The first report, so it starts a new incident.'],
+  e1: ['The dispatch record is created, but it says 412 West Main, 840 m away.', 'Compares the record with what the caller actually said and asks the dispatcher to verify the address.'],
+  e2: ['Caller 2 sees smoke and flames on East Main near Pine.', 'Links it using the caller’s location, not the record, which confirms East Main.'],
+  e3: ['Engine 3 radios: responding to 412 West Main.', 'Links it and warns that the engine is heading to West Main while both callers are on East Main.'],
+  g0: ['A gas-station robbery. The robber drove north in a white pickup.', 'The first report, so it starts a new incident.'],
+  g1: ['Caller 2: a white pickup speeding north on Route 2.', 'Links it provisionally (right direction, reachable, same colour and type) and asks the dispatcher to verify. With what is known now, that is reasonable.'],
+  g2: ['Unit 5 stops that pickup: a landscaper, not the robber.', 'Withdraws the earlier link, keeps the original report, and sends a correction so nobody keeps chasing that truck.'],
+  g3: ['Caller 3: a white pickup with a broken taillight in an alley, a man inside counting cash.', 'Links it to the robbery and asks the dispatcher to verify the new lead.'],
+  s_t5: [null, 'Links it to the tree incident and interrupts at once: a person is trapped.'],
+  s_t8: [null, 'Links it and interrupts: live wires near a school.'],
+  s_x: [null, 'Misses this one: 225 m away with nothing moving, so it is outside my rules’ reach. Wording alone would catch it.'],
+  s_m: [null, 'Links Medic 4’s update to the crash using the incident number.']
+};
+const TAKE = {
+  van: ['Missed links avoided', 'A fixed place-and-time rule loses the car as it moves. My design follows its direction and the blue door, and catches the out-of-date description.'],
+  decoy: ['Wrong merge avoided', 'Proximity alone puts the medical call inside the robbery and, in this simulation, delays EMS by about 4 minutes.'],
+  eastwest: ['Typo caught early', 'Approaches that trust the record find out when the engine reaches the wrong street, about 5 minutes later in this simulation.'],
+  second: ['A link withdrawn, not left standing', 'A reasonable link can turn out wrong. What matters is withdrawing it quickly and telling the field.'],
+  storm: ['Alert fatigue avoided', 'Re-alerting on every repeat sends 14 alerts and buries the trapped-person alert. My design interrupts twice.']
+};
+function rightOf(c, d, r, tnow) {
+  const tg = d.target ? c.reports[idxOf(d.target)] : null;
+  if (d.action === 'skip') return false;
+  if (d.action === 'auto' && d.withdrawnAt != null && d.withdrawnAt <= tnow) return tg.truth !== r.truth;
+  if (d.action === 'auto' || d.action === 'suggest') return tg.truth === r.truth;
+  return !c.reports.slice(0, idxOf(r.id)).some(p => p.truth === r.truth);
+}
+function story() {
+  const c = sc(), el = $('story');
+  if (!st.k) { el.innerHTML = `<p class="sk">Step 0 of ${N()}</p><p class="sth">${esc(c.blurb)}</p><p class="intro">Press <b>Next report</b> to see the first report. Each step shows what happened, what a simple rule would do, and what my design does.</p>`; return; }
+  const r = c.reports[st.k - 1], tnow = now();
+  const H = RESULTS[c.id].hybrid, P = RESULTS[c.id].prox;
+  const hd = H.dec[r.id], pd = P.dec[r.id];
+  const s = STORY[r.id] || [];
+  const what = s[0] || `${r.who}: ${r.sum}.`;
+  const first = !c.reports.slice(0, idxOf(r.id)).some(p => p.truth === r.truth);
+  let mine = s[1];
+  if (!mine) mine = hd.action === 'auto' ? (first ? 'Links it, wrongly.' : 'Adds it to the same incident quietly. No need to interrupt again.') : hd.action === 'suggest' ? 'Asks a person to confirm the possible link.' : first ? 'The first report about this, so it starts a new incident.' : 'Keeps it separate.';
+  const pr = rightOf(c, pd, r, tnow), mr = rightOf(c, hd, r, tnow);
+  const pt = pd.target ? c.reports[idxOf(pd.target)] : null;
+  const pin = P.interrupts.filter(i => i.rid === r.id);
+  let simple = pd.action === 'skip' ? 'Does not read radio, so it misses this.' : pd.action === 'auto' ? `Links it to #${num(pt.id)} ${pt.who.split(' ·')[0]}` + (pin.length ? (pin[0].buried ? ' and alerts the dispatcher again, buried in a burst of alerts.' : ' and alerts the dispatcher.') : '.') : first ? 'Starts a new incident.' : 'Treats it as a new, separate incident.';
+  const al = H.interrupts.filter(i => i.rid === r.id);
+  const alh = al.length ? al.map(i => `<p class="sr al"><b>${i.kind === 'corr' ? 'Correction sent to the dispatcher' : 'Dispatcher is interrupted to verify'}</b>${esc(i.text.replace(/^Verify[^:]*: /, '').replace(/^Correction: /, ''))}</p>`).join('') : `<p class="sr al none"><b>Dispatcher</b>Not interrupted.</p>`;
+  const end = st.k >= N() && TAKE[c.id] ? `<p class="tk"><b>${esc(TAKE[c.id][0])}</b>${esc(TAKE[c.id][1])} <a href="#scoreboard">See the scoreboard ↓</a></p>` : '';
+  el.innerHTML = `<p class="sk">Step ${st.k} of ${N()} · ${fmt(r.t)}</p><span class="sw">${dot(r.src)} ${esc(SRC[r.src])}${r.src === 'AVA' ? '' : ' · ' + esc(r.who)}</span><p class="sth">${esc(what)}</p>
+<p class="sr"><b>A simple place-and-time rule</b><span class="v ${pr ? 'ok' : 'bad'}">${pr ? '✓' : '✗'}</span>${esc(simple)}</p>
+<p class="sr me"><b>My design</b><span class="v ${mr ? 'ok' : 'bad'}">${mr ? '✓' : '✗'}</span>${esc(mine)}</p>${alh}${end}`;
+}
 function snap() { const s = R().snaps; return st.k >= N() ? s[s.length - 1] : st.k ? s[st.k - 1] : {}; }
 
 function tabs() {
@@ -533,7 +644,7 @@ function why() {
   const inc = d.action === 'auto' ? (d.withdrawnAt != null && d.withdrawnAt <= now() ? 'Was linked; withdrawn when new evidence contradicted it' : 'Linked (provisional)') : d.action === 'suggest' ? 'Possible: waiting for a person' : d.action === 'skip' ? 'Not assessed' : 'Kept separate';
   const veh = isH(st.eng) ? (d.vehicle || 'No vehicle details to compare') : 'Not assessed by this approach';
   const wd = d.withdrawnAt != null && d.withdrawnAt <= now() ? `<p class="wd">Withdrawn at ${fmt(d.withdrawnAt)} by #${num(d.withdrawnBy)} ${esc(c.reports[idxOf(d.withdrawnBy)].who)}. The original report is kept.</p>` : '';
-  $('why').innerHTML = `<div class="meta">#${num(r.id)} · ${esc(r.who)} · ${fmt(r.t)}</div><p class="verd">${esc(verd)}</p>${wd}<div class="vd"><b>Same incident</b><span>${esc(inc)}</span><b>Same vehicle</b><span>${esc(veh)}</span></div><ul class="rs">${top}</ul>${rest ? `<details class="more"><summary>${restN} more reasons and the caller’s words</summary><ul class="rs">${rest}</ul><p class="quote">${esc(r.text)}</p></details>` : `<p class="quote">${esc(r.text)}</p>`}${rv}<p class="tr">Truth: ${esc(c.incidents[r.truth])}. <span class="${right ? 'y' : 'n'}">${right ? 'Right call.' : 'Wrong call.'}</span></p>`;
+  $('why').innerHTML = `<span class="rc ${right ? 'ok' : 'bad'}">${right ? '✓ Right call' : '✗ Wrong call'}</span><div class="meta">#${num(r.id)} · ${esc(r.who)} · ${fmt(r.t)}</div><p class="verd">${esc(verd)}</p>${wd}<div class="vd"><b>Same incident</b><span>${esc(inc)}</span><b>Same vehicle</b><span>${esc(veh)}</span></div><ul class="rs">${top}</ul>${rest ? `<details class="more"><summary>${restN} more reasons and the caller’s words</summary><ul class="rs">${rest}</ul><p class="quote">${esc(r.text)}</p></details>` : `<p class="quote">${esc(r.text)}</p>`}${rv}<p class="tr">What really happened: ${esc(c.incidents[r.truth])}.</p>`;
 }
 
 function rowsFor(keys, list, label) {
@@ -585,10 +696,11 @@ function controls() {
   $('rng').max = N(); $('rng').value = st.k;
   $('clock').textContent = fmt(now());
   $('stepn').textContent = `${st.k} of ${N()} reports`;
-  $('playBtn').textContent = timer ? 'Pause' : st.k >= N() ? 'Replay' : 'Play';
+  $('mapcount').textContent = st.k ? `Report ${st.k} of ${N()}${st.k < N() ? ': more to come' : ''}` : `0 of ${N()}: press Next`;
+  $('playBtn').textContent = timer ? 'Pause' : st.k >= N() ? 'Replay' : '▶ Play';
 }
 
-function render() { tabs(); controls(); draw(); feed(); board(); why(); score(); ask(); }
+function render() { tabs(); controls(); draw(); story(); feed(); board(); why(); score(); ask(); }
 
 function setK(k) {
   const c = sc(), p = c.pauseAt ? idxOf(c.pauseAt) : -1;
@@ -607,7 +719,8 @@ function play() {
 document.addEventListener('click', e => {
   const t = e.target.closest('[data-sc],[data-eng],[data-r],[data-ans],[data-cont],[data-all]');
   if (!t) return;
-  if (t.dataset.sc) { stop(); st.sc = +t.dataset.sc; st.ask = false; st.reveal = false; st.sel = null; st.k = { van: 3, storm: 12, second: 3 }[S[st.sc].id] || 2; if (S[st.sc].pauseAt && !st.asked[S[st.sc].id]) st.k = Math.min(st.k, idxOf(S[st.sc].pauseAt)); render(); }
+  if (t.dataset.sc && t.classList.contains('tbtn')) { document.querySelector('.console').scrollIntoView({ behavior: 'smooth' }); stop(); st.sc = +t.dataset.sc; st.eng = 'hybrid'; st.ask = false; st.reveal = false; st.sel = null; delete st.asked[sc().id]; st.k = 0; render(); setTimeout(play, 700); return; }
+  if (t.dataset.sc) { stop(); st.sc = +t.dataset.sc; st.ask = false; st.reveal = false; st.sel = null; st.k = 1; if (S[st.sc].pauseAt && !st.asked[S[st.sc].id]) st.k = Math.min(st.k, idxOf(S[st.sc].pauseAt)); render(); }
   else if (t.dataset.eng) { st.eng = t.dataset.eng; render(); }
   else if (t.dataset.r) { st.sel = t.dataset.r; render(); }
   else if (t.dataset.ans) { st.asked[sc().id] = t.dataset.ans; st.ask = false; st.reveal = true; st.k = idxOf(sc().pauseAt) + 1; st.sel = sc().pauseAt; render(); }
@@ -616,6 +729,8 @@ document.addEventListener('click', e => {
 });
 $('playBtn').addEventListener('click', play);
 $('stepBtn').addEventListener('click', () => { stop(); setK(st.k + 1); });
+$('backBtn').addEventListener('click', () => { stop(); setK(st.k - 1); });
+$('advBtn').addEventListener('click', () => { const a = $('adv'), o = a.hidden; a.hidden = !o; $('advBtn').setAttribute('aria-expanded', String(o)); $('advBtn').textContent = o ? 'Hide the details' : 'Show the details: compare matching approaches, every alert, the scoring and the incident board'; draw(); });
 $('resetBtn').addEventListener('click', () => { stop(); st.reveal = false; st.ask = false; delete st.asked[sc().id]; setK(0); });
 $('rng').addEventListener('input', e => { stop(); setK(+e.target.value); });
 $('truth').addEventListener('change', e => { st.truth = e.target.checked; render(); });
